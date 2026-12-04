@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DOVETAIL — Overlapping Word Joinery</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23281c14'/%3E%3Cpolygon points='16,4 28,16 16,28 4,16' fill='%23f2be4a'/%3E%3Cpolygon points='16,9 23,16 16,23 9,16' fill='%23281c14'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">❖</span>
+        <div class="brand-text">
+          <h1 class="brand-title">DOVETAIL</h1>
+          <span class="brand-sub">Overlapping Word Joinery</span>
+        </div>
+      </div>
+
+      <div class="blueprint-nav">
+        <button id="btn-prev-bp" class="icon-btn" type="button" title="Previous Blueprint" aria-label="Previous Blueprint">◀</button>
+        <button id="btn-bp-menu" class="bp-pill" type="button" title="Choose Blueprint">
+          <span id="bp-title" class="bp-title">I. Hearth &amp; Soil</span>
+          <span id="bp-diff" class="bp-diff">Apprentice</span>
+        </button>
+        <button id="btn-next-bp" class="icon-btn" type="button" title="Next Blueprint" aria-label="Next Blueprint">▶</button>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-chip">
+          <span class="stat-label">Score</span>
+          <strong id="hud-score" class="stat-value">0</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Planks</span>
+          <strong id="hud-planks" class="stat-value">0 / 5</strong>
+        </div>
+        <div class="stat-chip inlays-chip">
+          <span class="stat-label">Brass Inlays (+35)</span>
+          <div id="hud-inlays" class="inlay-pins"></div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-rules" class="ghost-btn" type="button">Rules</button>
+        <button id="btn-sound" class="ghost-btn" type="button" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+
+    <main class="workbench">
+      <section class="blueprint-board" aria-label="Word Joinery Workbench">
+        <div class="board-header">
+          <div class="anchor-callout">
+            <span class="callout-tag">Start Anchor</span>
+            <strong id="board-start-word">FLAME</strong>
+          </div>
+          <div class="star-track" id="star-track" aria-label="Star score thresholds"></div>
+          <div class="anchor-callout anchor-callout-end">
+            <span class="callout-tag">End Anchor</span>
+            <strong id="board-end-word">EARTH</strong>
+          </div>
+        </div>
+
+        <div id="bridge-stage" class="bridge-stage" aria-live="polite"></div>
+
+        <div id="end-sockets-bar" class="end-sockets-bar"></div>
+      </section>
+
+      <section class="control-deck" aria-label="Word Controls">
+        <div class="deck-top">
+          <div class="tail-picker">
+            <span class="picker-label">Tail Joints <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span>
+            <div id="tail-tabs" class="tail-tabs"></div>
+          </div>
+
+          <div id="feedback-bar" class="feedback-bar tone-idle" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="deck-actions">
+          <div class="draft-readout">
+            <span class="draft-label">Draft Plank</span>
+            <div id="draft-box" class="draft-box" aria-label="Current word draft"></div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="btn-submit" class="primary-btn" type="button">Lay Plank <kbd>↵</kbd></button>
+            <button id="btn-lock" class="lock-btn hidden" type="button">Lock Bridge <kbd>Tab</kbd></button>
+            <button id="btn-undo" class="secondary-btn" type="button">Undo</button>
+            <button id="btn-clear" class="secondary-btn" type="button">Clear</button>
+            <button id="btn-hint" class="secondary-btn" type="button">Hint</button>
+          </div>
+        </div>
+
+        <div id="keyboard" class="keyboard" aria-label="On-screen letter keys"></div>
+      </section>
+    </main>
+
+    <!-- How-to-Play / Title Overlay -->
+    <div id="rules-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rules-heading">
+      <div class="modal-card rules-card">
+        <div class="modal-header">
+          <div class="modal-kicker">OVERLAPPING WORD JOINERY</div>
+          <h2 id="rules-heading" class="modal-title">DOVETAIL</h2>
+          <p class="modal-lead">Build a timber bridge of words from the <strong>Start Anchor</strong> to the <strong>End Anchor</strong> by fusing word tails into word heads.</p>
+        </div>
+
+        <div class="diagram-panel" aria-label="Example of a 3-letter overlap joint">
+          <div class="diagram-inner">
+            <div class="diagram-row">
+              <span class="mini-tile">F</span><span class="mini-tile">L</span><span class="mini-tile mini-joint mini-seam">A</span><span class="mini-tile mini-joint mini-seam">M</span><span class="mini-tile mini-joint mini-seam">E</span>
+              <span class="diagram-tag">Start Anchor</span>
+            </div>
+            <div class="diagram-row diagram-row-shifted">
+              <span class="mini-tile mini-joint">A</span><span class="mini-tile mini-joint">M</span><span class="mini-tile mini-joint">E</span><span class="mini-tile">N</span><span class="mini-tile">D</span>
+              <span class="diagram-badge">3L Master Mortise · ×3 Score!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-item">
+            <div class="rule-num">1</div>
+            <div>
+              <h3>Overlap to Multiply</h3>
+              <p>Every word must share its opening <strong>1, 2, or 3+ letters</strong> with the previous word's tail: <strong>1L ×1</strong> Butt, <strong>2L ×2</strong> Dovetail, <strong>3L ×3</strong> Master Mortise.</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-num">2</div>
+            <div>
+              <h3>Weave Brass Inlays</h3>
+              <p>Include the blueprint's <strong>3 Brass Inlay letters</strong> anywhere in your placed words to score <strong>+35</strong> per inlay pin.</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-num">3</div>
+            <div>
+              <h3>Lock the End Anchor</h3>
+              <p>Within <strong>5 planks</strong>, lay a word whose tail overlaps the End Anchor's head (<strong>+40 / +95 / +175</strong>) and press <strong>Lock Bridge</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <span><strong>Keyboard:</strong> <kbd>A–Z</kbd> Type · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Tail Joint · <kbd>Enter</kbd> Lay Plank · <kbd>Tab</kbd> Lock Bridge · <kbd>Ctrl+Z</kbd> Undo · <kbd>H</kbd> Hint</span>
+          <span><strong>Mouse:</strong> Click Tail Tabs, Brass Keys, or Action Buttons</span>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-start-play" class="primary-btn btn-large" type="button">Start Blueprint I</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End-of-Round Certificate Overlay -->
+    <div id="end-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="end-heading">
+      <div class="modal-card end-card">
+        <div class="modal-kicker" id="end-kicker">BLUEPRINT COMPLETE</div>
+        <h2 id="end-heading" class="modal-title">Master Joiner</h2>
+        <div id="end-stars" class="end-stars" aria-label="Earned craft stars"></div>
+
+        <div id="end-substats" class="end-substats"></div>
+
+        <div id="end-bridge-recap" class="end-bridge-recap"></div>
+
+        <div id="end-ledger" class="end-ledger"></div>
+
+        <div class="modal-footer end-actions">
+          <button id="btn-next-round" class="primary-btn btn-large" type="button">Next Blueprint →</button>
+          <button id="btn-replay-round" class="secondary-btn btn-large" type="button">Replay</button>
+          <button id="btn-inspect-board" class="ghost-btn-light btn-large" type="button">Edit Last Plank</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blueprint Picker Overlay -->
+    <div id="picker-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="picker-heading">
+      <div class="modal-card picker-card">
+        <div class="picker-top">
+          <div>
+            <div class="modal-kicker">WORKSHOP FOLIO</div>
+            <h2 id="picker-heading" class="modal-title">Choose a Blueprint</h2>
+            <div id="picker-progress" class="picker-progress"></div>
+          </div>
+          <button id="btn-close-picker" class="secondary-btn" type="button">Close</button>
+        </div>
+        <div id="picker-grid" class="picker-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
